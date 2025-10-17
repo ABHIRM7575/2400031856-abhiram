@@ -1,0 +1,71 @@
+import React, { useState } from "react";
+import axios from "axios";
+
+const AddPost = () => {
+  const [formData, setFormData] = useState({ title: "", body: "" });
+  const [status, setStatus] = useState("");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus("Submitting...");
+
+    try {
+      const res = await axios.post(
+        "https://jsonplaceholder.typicode.com/posts",
+        formData
+      );
+      console.log("Response:", res.data);
+      setStatus("✅ Post submitted successfully!");
+      setFormData({ title: "", body: "" });
+    } catch (error) {
+      console.error("Error:", error);
+      setStatus("❌ Failed to submit post.");
+    }
+  };
+
+  return (
+    <div className="container mt-5" style={{ maxWidth: "500px" }}>
+      <h3 className="mb-4 text-center">Add a New Post</h3>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label className="form-label">Title</label>
+          <input
+            type="text"
+            name="title"
+            value={formData.title}
+            onChange={handleChange}
+            className="form-control"
+            placeholder="Enter post title"
+            required
+          />
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">Body</label>
+          <textarea
+            name="body"
+            value={formData.body}
+            onChange={handleChange}
+            className="form-control"
+            rows="4"
+            placeholder="Enter post content"
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" className="btn btn-primary w-100">
+          Submit Post
+        </button>
+      </form>
+
+      {status && <p className="text-center mt-3">{status}</p>}
+    </div>
+  );
+};
+
+export default AddPost;
